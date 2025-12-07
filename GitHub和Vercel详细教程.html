@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=0.5, user-scalable=yes, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>GitHub 和 Vercel 超详细教程 - 扁嘴e专属版</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    :root {
+      --primary: #3a78ff;
+      --bg: #f8f9fa;
+      --text: #2c3e50;
+      --text-light: #6c757d;
+      --border: #dee2e6;
+      --code-bg: #f1f3f5;
+      --code-border: #e9ecef;
+      --link: #3a78ff;
+      --link-hover: #2563eb;
+      --highlight: #fff3cd;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+    
+    body {
+      padding-bottom: max(var(--safe-bottom), 20px);
+    }
+    
+    /* 目录按钮 */
+    .toc-toggle {
+      position: fixed;
+      top: max(12px, calc(12px + var(--safe-top)));
+      right: 12px;
+      z-index: 100;
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(58, 120, 255, 0.3);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.2s;
+    }
+    
+    .toc-toggle:active {
+      transform: scale(0.95);
+    }
+    
+    /* 目录侧边栏 */
+    .toc-sidebar {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 280px;
+      max-width: 85vw;
+      height: 100vh;
+      background: white;
+      box-shadow: -2px 0 12px rgba(0, 0, 0, 0.1);
+      z-index: 99;
+      overflow-y: auto;
+      transition: right 0.3s ease;
+      padding: max(60px, calc(60px + var(--safe-top))) 20px 20px;
+    }
+    
+    .toc-sidebar.active {
+      right: 0;
+    }
+    
+    .toc-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 98;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    
+    .toc-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .toc-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+    
+    .toc-list {
+      list-style: none;
+    }
+    
+    .toc-list li {
+      margin: 8px 0;
+    }
+    
+    .toc-list a {
+      display: block;
+      padding: 10px 12px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .toc-list a:hover,
+    .toc-list a.active {
+      background: var(--code-bg);
+      color: var(--primary);
+      padding-left: 16px;
+    }
+    
+    .toc-list .toc-level-2 {
+      padding-left: 24px;
+      font-size: 13px;
+    }
+    
+    .toc-list .toc-level-3 {
+      padding-left: 36px;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+    
+    /* 主内容区 */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      padding-top: max(60px, calc(60px + var(--safe-top)));
+    }
+    
+    /* 标题 */
+    h1 {
+      font-size: clamp(24px, 6vw, 32px);
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--primary);
+      line-height: 1.3;
+    }
+    
+    h2 {
+      font-size: clamp(20px, 5vw, 26px);
+      color: var(--text);
+      margin-top: 32px;
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+      line-height: 1.4;
+    }
+    
+    h3 {
+      font-size: clamp(18px, 4.5vw, 22px);
+      color: var(--text);
+      margin-top: 24px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    
+    h4 {
+      font-size: clamp(16px, 4vw, 18px);
+      color: var(--text);
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    
+    /* 段落 */
+    p {
+      margin: 12px 0;
+      font-size: clamp(15px, 4vw, 16px);
+      line-height: 1.8;
+    }
+    
+    /* 列表 */
+    ul, ol {
+      margin: 12px 0;
+      padding-left: 24px;
+    }
+    
+    li {
+      margin: 8px 0;
+      font-size: clamp(15px, 4vw, 16px);
+      line-height: 1.7;
+    }
+    
+    /* 强调 */
+    strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    
+    /* 链接 */
+    a {
+      color: var(--link);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    
+    a:hover {
+      color: var(--link-hover);
+      border-bottom-color: var(--link-hover);
+    }
+    
+    /* 代码块 */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 16px 0;
+      overflow-x: auto;
+      font-size: clamp(13px, 3.5vw, 14px);
+      line-height: 1.6;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    code {
+      font-family: "SF Mono", "Monaco", "Consolas", "Courier New", monospace;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    
+    pre code {
+      background: none;
+      padding: 0;
+      border-radius: 0;
+    }
+    
+    /* 分隔线 */
+    hr {
+      border: none;
+      border-top: 2px solid var(--border);
+      margin: 32px 0;
+    }
+    
+    /* 引用/提示框 */
+    .tip-box {
+      background: var(--highlight);
+      border-left: 4px solid #ffc107;
+      padding: 12px 16px;
+      margin: 16px 0;
+      border-radius: 4px;
+      font-size: clamp(14px, 3.8vw, 15px);
+    }
+    
+    /* 问题答案样式 */
+    .qa-item {
+      margin: 20px 0;
+      padding: 16px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    
+    .qa-item h4 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+    
+    /* 步骤列表 */
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding-left: 0;
+    }
+    
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 40px;
+      margin: 16px 0;
+    }
+    
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    /* 响应式 */
+    @media screen and (min-width: 768px) {
+      .container {
+        padding: 40px 32px;
+      }
+      
+      .toc-sidebar {
+        width: 320px;
+      }
+    }
+    
+    /* 打印样式 */
+    @media print {
+      .toc-toggle,
+      .toc-sidebar,
+      .toc-overlay {
+        display: none;
+      }
+      
+      .container {
+        max-width: 100%;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 目录按钮 -->
+  <button class="toc-toggle" id="tocToggle" aria-label="打开目录">☰</button>
+  
+  <!-- 目录侧边栏 -->
+  <div class="toc-overlay" id="tocOverlay"></div>
+  <nav class="toc-sidebar" id="tocSidebar">
+    <div class="toc-title">📚 目录</div>
+    <ul class="toc-list" id="tocList"></ul>
+  </nav>
+  
+  <!-- 主内容 -->
+  <div class="container">
+    <h1>GitHub 和 Vercel 超详细教程（给扁嘴e的专属版）</h1>
+    
+    <h2>第一部分：GitHub 是什么？</h2>
+    
+    <h3>1.1 GitHub 的本质（用大白话解释）</h3>
+    <p><strong>GitHub 就是一个"代码的网盘"</strong>，但比网盘更强大：</p>
+    <ul>
+      <li><strong>网盘</strong>：你存文件，别人下载，就这样</li>
+      <li><strong>GitHub</strong>：你存代码，别人能看到、能下载、能帮你改、能看历史版本</li>
+    </ul>
+    
+    <h3>1.2 为什么要用 GitHub？</h3>
+    
+    <h4>场景 1：代码备份</h4>
+    <ul>
+      <li>你电脑坏了，代码全没了 → 如果有 GitHub，代码还在</li>
+      <li>你换电脑了 → 从 GitHub 下载下来就行</li>
+    </ul>
+    
+    <h4>场景 2：版本管理</h4>
+    <ul>
+      <li>你改了一堆代码，发现改错了 → GitHub 可以回到之前的版本</li>
+      <li>你想看看昨天写的是什么 → GitHub 有历史记录</li>
+    </ul>
+    
+    <h4>场景 3：协作开发</h4>
+    <ul>
+      <li>你和同学一起做项目 → 都传到 GitHub，大家一起改</li>
+      <li>别人帮你找 bug → 直接在 GitHub 上提建议</li>
+    </ul>
+    
+    <h4>场景 4：部署网站（这就是你要用的）</h4>
+    <ul>
+      <li>Vercel 需要从 GitHub 读取你的代码</li>
+      <li>你更新代码，Vercel 自动更新网站</li>
+    </ul>
+    
+    <h3>1.3 GitHub 的核心概念</h3>
+    
+    <h4>仓库（Repository，简称 Repo）</h4>
+    <ul>
+      <li><strong>就是你的项目文件夹</strong></li>
+      <li>一个仓库 = 一个项目</li>
+      <li>比如你的邀请函项目，就是一个仓库</li>
+    </ul>
+    
+    <h4>提交（Commit）</h4>
+    <ul>
+      <li><strong>就是"保存"的意思</strong></li>
+      <li>每次改完代码，提交一次，GitHub 就记录一次</li>
+      <li>可以写备注，比如"修复了动画bug"</li>
+    </ul>
+    
+    <h4>推送（Push）</h4>
+    <ul>
+      <li><strong>就是把本地代码上传到 GitHub</strong></li>
+      <li>就像把文件从电脑传到网盘</li>
+    </ul>
+    
+    <h4>拉取（Pull）</h4>
+    <ul>
+      <li><strong>就是把 GitHub 上的代码下载到本地</strong></li>
+      <li>就像从网盘下载文件</li>
+    </ul>
+    
+    <h4>分支（Branch）</h4>
+    <ul>
+      <li><strong>就是代码的"平行世界"</strong></li>
+      <li>主分支（main）是正式版本</li>
+      <li>可以创建新分支做实验，做坏了不影响主分支</li>
+      <li>新手阶段可以暂时不用管这个</li>
+    </ul>
+    
+    <hr>
+    
+    <h2>第二部分：GitHub 详细使用教程</h2>
+    
+    <h3>2.1 注册 GitHub 账号</h3>
+    <ol class="steps">
+      <li><strong>打开网站</strong>：<a href="https://github.com" target="_blank">https://github.com</a></li>
+      <li><strong>点击右上角 "Sign up"</strong></li>
+      <li><strong>填写信息</strong>：
+        <ul>
+          <li>Username（用户名）：建议用英文，比如 <code>bianzuie</code> 或者 <code>your-name</code></li>
+          <li>Email（邮箱）：用你常用的邮箱</li>
+          <li>Password（密码）：设置一个强密码</li>
+        </ul>
+      </li>
+      <li><strong>验证邮箱</strong>：GitHub 会发邮件给你，点链接验证</li>
+      <li><strong>完成注册</strong></li>
+    </ol>
+    
+    <h3>2.2 安装 Git（Windows 版）</h3>
+    <p><strong>Git 是什么？</strong></p>
+    <ul>
+      <li>Git 是版本控制工具（管理代码版本的软件）</li>
+      <li>GitHub 是 Git 的"云端存储"</li>
+      <li>你需要先在电脑上装 Git，才能和 GitHub 通信</li>
+    </ul>
+    
+    <p><strong>安装步骤</strong>：</p>
+    <ol class="steps">
+      <li><strong>下载 Git</strong>：
+        <ul>
+          <li>去 <a href="https://git-scm.com/download/win" target="_blank">https://git-scm.com/download/win</a></li>
+          <li>点击下载，会自动下载适合 Windows 的版本</li>
+        </ul>
+      </li>
+      <li><strong>安装 Git</strong>：
+        <ul>
+          <li>双击下载的 <code>.exe</code> 文件</li>
+          <li>一路点 "Next"（下一步）</li>
+          <li>默认选项就可以，不需要改</li>
+          <li>安装完成后，重启一下 PowerShell 或命令提示符</li>
+        </ul>
+      </li>
+      <li><strong>验证安装</strong>：
+        <ul>
+          <li>打开 PowerShell（按 <code>Win + X</code>，选 "Windows PowerShell"）</li>
+          <li>输入：<code>git --version</code></li>
+          <li>如果显示版本号（比如 <code>git version 2.40.0</code>），说明安装成功</li>
+        </ul>
+      </li>
+    </ol>
+    
+    <h3>2.3 配置 Git（第一次使用必须做）</h3>
+    <p>打开 PowerShell，依次输入以下命令：</p>
+    <pre><code># 设置你的名字（GitHub 上显示的名字）
+git config --global user.name "你的名字"
+
+# 设置你的邮箱（必须和 GitHub 账号邮箱一致）
+git config --global user.email "你的邮箱@example.com"</code></pre>
+    <div class="tip-box">
+      <strong>注意</strong>：
+      <ul>
+        <li>名字可以用中文，比如 <code>git config --global user.name "扁嘴e"</code></li>
+        <li>邮箱必须和 GitHub 注册邮箱一样</li>
+      </ul>
+    </div>
+    
+    <h3>2.4 创建第一个仓库</h3>
+    
+    <h4>方法 1：在 GitHub 网页上创建（推荐新手）</h4>
+    <ol class="steps">
+      <li><strong>登录 GitHub</strong></li>
+      <li><strong>点击右上角 "+" → "New repository"</strong></li>
+      <li><strong>填写信息</strong>：
+        <ul>
+          <li>Repository name（仓库名）：比如 <code>invitation-card</code>（用英文，不要空格）</li>
+          <li>Description（描述）：可选，比如 "手机邀请函项目"</li>
+          <li><strong>选择 Public</strong>（公开的，免费，别人能看到）</li>
+          <li><strong>不要勾选</strong> "Add a README file"（因为你本地已经有文件了）</li>
+          <li><strong>不要勾选</strong> "Add .gitignore"（暂时不需要）</li>
+          <li><strong>不要选择</strong> License（暂时不需要）</li>
+        </ul>
+      </li>
+      <li><strong>点击 "Create repository"</strong></li>
+    </ol>
+    <p>创建完成后，你会看到一个页面，上面有命令提示，<strong>先不要管它</strong>，我们下一步再说。</p>
+    
+    <h4>方法 2：用 GitHub Desktop（图形界面，更简单）</h4>
+    <p>如果你觉得命令行太麻烦，可以用 GitHub Desktop：</p>
+    <ol class="steps">
+      <li><strong>下载</strong>：<a href="https://desktop.github.com" target="_blank">https://desktop.github.com</a></li>
+      <li><strong>安装并登录</strong>（用你的 GitHub 账号）</li>
+      <li><strong>创建仓库</strong>：
+        <ul>
+          <li>点 "File" → "New repository"</li>
+          <li>填仓库名，选位置（就是你项目文件夹）</li>
+          <li>点 "Create repository"</li>
+        </ul>
+      </li>
+      <li><strong>提交代码</strong>：
+        <ul>
+          <li>在左边看到你的文件</li>
+          <li>在左下角写备注，比如 "初始提交"</li>
+          <li>点 "Commit to main"</li>
+          <li>点 "Publish repository"</li>
+        </ul>
+      </li>
+    </ol>
+    
+    <h3>2.5 用命令行上传代码（如果你用命令行）</h3>
+    <p><strong>在你的项目文件夹里</strong>（就是 <code>work'</code> 这个文件夹），打开 PowerShell：</p>
+    <pre><code># 1. 初始化 Git 仓库（告诉 Git：这个文件夹要管理）
+git init
+
+# 2. 添加所有文件到暂存区（告诉 Git：这些文件我要保存）
+git add .
+
+# 3. 提交（保存这次更改，写个备注）
+git commit -m "初始提交：邀请函项目"
+
+# 4. 连接到 GitHub 仓库
+# 把下面的 YOUR_USERNAME 和 YOUR_REPO_NAME 换成你的
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+
+# 5. 推送到 GitHub（上传）
+git branch -M main
+git push -u origin main</code></pre>
+    
+    <p><strong>第 5 步可能会遇到的问题</strong>：</p>
+    
+    <div class="qa-item">
+      <h4>问题 1：让你输入用户名和密码</h4>
+      <ul>
+        <li><strong>用户名</strong>：你的 GitHub 用户名</li>
+        <li><strong>密码</strong>：<strong>不是你的 GitHub 登录密码</strong>，而是 Personal Access Token（个人访问令牌）</li>
+      </ul>
+      <p><strong>如何获取 Personal Access Token</strong>：</p>
+      <ol class="steps">
+        <li>GitHub 右上角头像 → "Settings"</li>
+        <li>左边菜单最下面 → "Developer settings"</li>
+        <li>"Personal access tokens" → "Tokens (classic)"</li>
+        <li>"Generate new token" → "Generate new token (classic)"</li>
+        <li><strong>Note</strong>（备注）：随便写，比如 "我的电脑"</li>
+        <li><strong>Expiration</strong>（过期时间）：选 "90 days" 或 "No expiration"</li>
+        <li><strong>勾选权限</strong>：至少勾选 <code>repo</code>（仓库权限）</li>
+        <li>点 "Generate token"</li>
+        <li><strong>复制这个 token</strong>（只显示一次，丢了要重新生成）</li>
+        <li>在 PowerShell 输入密码时，<strong>粘贴这个 token</strong>（不会显示，正常）</li>
+      </ol>
+    </div>
+    
+    <div class="qa-item">
+      <h4>问题 2：提示 "fatal: not a git repository"</h4>
+      <ul>
+        <li>说明你不在项目文件夹里</li>
+        <li>用 <code>cd</code> 命令进入你的项目文件夹，比如：<code>cd "C:\Users\左跃\Desktop\work'"</code></li>
+      </ul>
+    </div>
+    
+    <div class="qa-item">
+      <h4>问题 3：提示 "fatal: remote origin already exists"</h4>
+      <ul>
+        <li>说明已经连接过了</li>
+        <li>用这个命令删除旧的连接：<code>git remote remove origin</code></li>
+        <li>然后重新执行第 4 步</li>
+      </ul>
+    </div>
+    
+    <h3>2.6 后续更新代码</h3>
+    <p>以后你改了代码，想更新到 GitHub：</p>
+    <pre><code># 1. 添加更改的文件
+git add .
+
+# 2. 提交（写备注说明你改了什么）
+git commit -m "修复了动画bug"
+
+# 3. 推送到 GitHub
+git push</code></pre>
+    <p><strong>就这么简单！</strong></p>
+    
+    <hr>
+    
+    <h2>第三部分：Vercel 是什么？</h2>
+    
+    <h3>3.1 Vercel 的本质（用大白话解释）</h3>
+    <p><strong>Vercel 就是一个"免费的网站托管服务"</strong>：</p>
+    <ul>
+      <li>你把代码给它</li>
+      <li>它帮你把网站放到网上</li>
+      <li>给你一个网址，全世界都能访问</li>
+      <li><strong>完全免费</strong>（个人项目够用了）</li>
+    </ul>
+    
+    <h3>3.2 为什么要用 Vercel？</h3>
+    
+    <h4>传统方式（复杂）：</h4>
+    <ol>
+      <li>租服务器（要钱）</li>
+      <li>配置服务器（要技术）</li>
+      <li>上传代码（要工具）</li>
+      <li>配置域名（要钱）</li>
+      <li>维护服务器（要时间）</li>
+    </ol>
+    
+    <h4>用 Vercel（简单）：</h4>
+    <ol>
+      <li>连接 GitHub</li>
+      <li>点一下 Deploy</li>
+      <li>完成！</li>
+    </ol>
+    
+    <h3>3.3 Vercel 的核心概念</h3>
+    
+    <h4>部署（Deploy）</h4>
+    <ul>
+      <li><strong>就是把你的代码变成网站的过程</strong></li>
+      <li>就像把 Word 文档打印成纸质书</li>
+    </ul>
+    
+    <h4>项目（Project）</h4>
+    <ul>
+      <li><strong>就是你的一个网站</strong></li>
+      <li>一个 GitHub 仓库 = 一个 Vercel 项目</li>
+    </ul>
+    
+    <h4>域名（Domain）</h4>
+    <ul>
+      <li><strong>就是网站的地址</strong></li>
+      <li>Vercel 免费给你一个：<code>your-project.vercel.app</code></li>
+      <li>你也可以用自己的域名（要花钱买）</li>
+    </ul>
+    
+    <h4>自动部署（Auto Deploy）</h4>
+    <ul>
+      <li><strong>你更新 GitHub 代码，Vercel 自动更新网站</strong></li>
+      <li>不用手动操作，超级方便</li>
+    </ul>
+    
+    <hr>
+    
+    <h2>第四部分：Vercel 详细使用教程</h2>
+    
+    <h3>4.1 注册 Vercel 账号</h3>
+    <ol class="steps">
+      <li><strong>打开网站</strong>：<a href="https://vercel.com" target="_blank">https://vercel.com</a></li>
+      <li><strong>点击 "Sign Up"</strong></li>
+      <li><strong>选择 "Continue with GitHub"</strong>（用 GitHub 账号登录，这样可以直接连接仓库）</li>
+      <li><strong>授权</strong>：GitHub 会问你是否授权，点 "Authorize Vercel"</li>
+      <li><strong>完成注册</strong></li>
+    </ol>
+    <div class="tip-box">
+      <strong>为什么用 GitHub 登录？</strong><br>
+      这样 Vercel 可以直接读取你的 GitHub 仓库，不用手动上传代码，超级方便
+    </div>
+    
+    <h3>4.2 部署第一个项目</h3>
+    
+    <h4>步骤 1：导入项目</h4>
+    <ol class="steps">
+      <li><strong>登录 Vercel 后，点 "Add New..." → "Project"</strong></li>
+      <li><strong>你会看到你的 GitHub 仓库列表</strong></li>
+      <li><strong>找到你的邀请函项目仓库，点 "Import"</strong></li>
+    </ol>
+    
+    <h4>步骤 2：配置项目（通常不需要改）</h4>
+    <p>Vercel 会自动检测你的项目类型，对于你的静态网站：</p>
+    <ul>
+      <li><strong>Framework Preset</strong>：选 "Other" 或 "Vite"（Vercel 会自动识别）</li>
+      <li><strong>Root Directory</strong>：保持默认（<code>.</code> 表示根目录）</li>
+      <li><strong>Build Command</strong>：留空（静态网站不需要构建）</li>
+      <li><strong>Output Directory</strong>：留空（或者填 <code>.</code>，表示当前目录）</li>
+      <li><strong>Install Command</strong>：留空（你没有 <code>package.json</code>，不需要安装依赖）</li>
+    </ul>
+    <div class="tip-box">
+      <strong>你的项目是纯静态的（只有 HTML/CSS/JS），所以这些都可以留空！</strong>
+    </div>
+    
+    <h4>步骤 3：环境变量（不需要）</h4>
+    <p>你的项目不需要环境变量，跳过就行。</p>
+    
+    <h4>步骤 4：部署</h4>
+    <ol class="steps">
+      <li><strong>点 "Deploy"</strong></li>
+      <li><strong>等待 1-2 分钟</strong>（Vercel 在帮你部署）</li>
+      <li><strong>看到 "Congratulations!" 就成功了！</strong></li>
+    </ol>
+    
+    <h3>4.3 获取网站地址</h3>
+    <p>部署完成后：</p>
+    <ol class="steps">
+      <li><strong>你会看到一个网址</strong>，比如：<code>https://invitation-card-xxx.vercel.app</code></li>
+      <li><strong>这个就是你的网站！</strong> 复制这个网址，发给任何人，他们都能打开</li>
+      <li><strong>点 "Visit" 可以预览</strong></li>
+    </ol>
+    
+    <h3>4.4 后续更新网站</h3>
+    <p>以后你改了代码：</p>
+    <ol class="steps">
+      <li><strong>更新到 GitHub</strong>（用 <code>git push</code>）</li>
+      <li><strong>Vercel 会自动检测到更新</strong></li>
+      <li><strong>自动重新部署</strong>（通常 1-2 分钟）</li>
+      <li><strong>你的网站就更新了！</strong></li>
+    </ol>
+    <p><strong>完全自动化，你什么都不用做！</strong></p>
+    
+    <h3>4.5 Vercel 的其他功能</h3>
+    
+    <h4>查看部署历史</h4>
+    <ul>
+      <li>在项目页面，可以看到所有部署记录</li>
+      <li>如果新版本有问题，可以回退到旧版本</li>
+    </ul>
+    
+    <h4>自定义域名</h4>
+    <ul>
+      <li>如果你有自己的域名（比如 <code>bianzuie.com</code>）</li>
+      <li>可以在 Vercel 里绑定</li>
+      <li>这样你的网站地址就是 <code>www.bianzuie.com</code> 了</li>
+    </ul>
+    
+    <h4>环境变量</h4>
+    <ul>
+      <li>如果你的项目需要 API 密钥、数据库密码等</li>
+      <li>可以在 Vercel 里设置环境变量</li>
+      <li>这样不会泄露到代码里</li>
+    </ul>
+    
+    <hr>
+    
+    <h2>第五部分：常见问题解答</h2>
+    
+    <h3>GitHub 相关问题</h3>
+    
+    <div class="qa-item">
+      <h4>Q1: 我忘记 GitHub 密码了怎么办？</h4>
+      <p><strong>A</strong>: 去 <a href="https://github.com/login" target="_blank">https://github.com/login</a>，点 "Forgot password?"，用邮箱重置。</p>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q2: Personal Access Token 过期了怎么办？</h4>
+      <p><strong>A</strong>: 重新生成一个，步骤和之前一样，然后在本地更新：</p>
+      <pre><code>git remote set-url origin https://YOUR_TOKEN@github.com/YOUR_USERNAME/YOUR_REPO_NAME.git</code></pre>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q3: 我提交错了，想撤销怎么办？</h4>
+      <p><strong>A</strong>:</p>
+      <pre><code># 撤销最后一次提交（但保留文件更改）
+git reset --soft HEAD~1
+
+# 或者完全撤销（文件也恢复）
+git reset --hard HEAD~1</code></pre>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q4: 我想删除 GitHub 上的仓库怎么办？</h4>
+      <ol>
+        <li>进到仓库页面</li>
+        <li>点 "Settings"（设置）</li>
+        <li>滚动到最下面</li>
+        <li>点 "Delete this repository"</li>
+        <li>输入仓库名确认</li>
+      </ol>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q5: 我想把仓库改成私有的怎么办？</h4>
+      <ol>
+        <li>进到仓库页面</li>
+        <li>点 "Settings"</li>
+        <li>滚动到 "Danger Zone"</li>
+        <li>点 "Change visibility"</li>
+        <li>选 "Make private"</li>
+      </ol>
+    </div>
+    
+    <h3>Vercel 相关问题</h3>
+    
+    <div class="qa-item">
+      <h4>Q1: 部署失败了怎么办？</h4>
+      <p><strong>A</strong>:</p>
+      <ol>
+        <li><strong>看错误信息</strong>：Vercel 会显示具体错误</li>
+        <li><strong>常见原因</strong>：
+          <ul>
+            <li>文件路径错误（检查图片、CSS、JS 的路径）</li>
+            <li>文件名大小写不对（<code>背景1.jpg</code> 和 <code>背景1.JPG</code> 不一样）</li>
+            <li>代码有语法错误（按 F12 看浏览器控制台）</li>
+          </ul>
+        </li>
+        <li><strong>查看日志</strong>：在 Vercel 项目页面，点失败的部署，看 "Build Logs"</li>
+      </ol>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q2: 网站能打开，但图片显示不出来？</h4>
+      <p><strong>A</strong>:</p>
+      <ol>
+        <li><strong>检查文件名</strong>：大小写要完全一致</li>
+        <li><strong>检查路径</strong>：相对路径要正确（<code>背景1.jpg</code> 不是 <code>/背景1.jpg</code>）</li>
+        <li><strong>检查文件是否上传</strong>：在 GitHub 上确认文件存在</li>
+        <li><strong>检查文件大小</strong>：太大可能加载慢，建议压缩</li>
+      </ol>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q3: 我想删除 Vercel 上的项目怎么办？</h4>
+      <ol>
+        <li>进到项目页面</li>
+        <li>点 "Settings"</li>
+        <li>滚动到最下面</li>
+        <li>点 "Delete Project"</li>
+        <li>输入项目名确认</li>
+      </ol>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q4: 网站更新了，但我看到的还是旧版本？</h4>
+      <p><strong>A</strong>:</p>
+      <ol>
+        <li><strong>清除浏览器缓存</strong>：按 <code>Ctrl + Shift + Delete</code>，清除缓存</li>
+        <li><strong>强制刷新</strong>：按 <code>Ctrl + F5</code></li>
+        <li><strong>检查部署状态</strong>：在 Vercel 上看最新部署是否成功</li>
+        <li><strong>等几分钟</strong>：有时候 CDN 更新需要时间</li>
+      </ol>
+    </div>
+    
+    <div class="qa-item">
+      <h4>Q5: Vercel 免费版有什么限制？</h4>
+      <p><strong>A</strong>:</p>
+      <ul>
+        <li><strong>带宽</strong>：每月 100GB（个人项目够用了）</li>
+        <li><strong>构建时间</strong>：每次部署最多 45 分钟（你的项目几秒就完事）</li>
+        <li><strong>项目数量</strong>：无限</li>
+        <li><strong>域名</strong>：免费子域名（<code>.vercel.app</code>）</li>
+      </ul>
+      <p><strong>对于你的邀请函项目，完全够用！</strong></p>
+    </div>
+    
+    <hr>
+    
+    <h2>第六部分：完整工作流程（给扁嘴e的总结）</h2>
+    
+    <h3>第一次部署（一次性操作）</h3>
+    <ol class="steps">
+      <li><strong>注册 GitHub</strong> → 创建仓库 → 上传代码</li>
+      <li><strong>注册 Vercel</strong> → 连接 GitHub → 导入项目 → 部署</li>
+      <li><strong>拿到网址</strong> → 发给别人</li>
+    </ol>
+    
+    <h3>日常更新（以后都这样）</h3>
+    <ol class="steps">
+      <li><strong>改代码</strong>（在你的电脑上）</li>
+      <li><strong>提交到 GitHub</strong>：
+        <pre><code>git add .
+git commit -m "更新了xxx"
+git push</code></pre>
+      </li>
+      <li><strong>Vercel 自动部署</strong>（等 1-2 分钟）</li>
+      <li><strong>网站自动更新</strong>（你什么都不用做）</li>
+    </ol>
+    
+    <h3>如果出问题了</h3>
+    <ol class="steps">
+      <li><strong>看错误信息</strong>（GitHub 或 Vercel 会告诉你）</li>
+      <li><strong>检查代码</strong>（语法、路径、文件名）</li>
+      <li><strong>问我</strong>（随时可以问我，我帮你解决）</li>
+    </ol>
+    
+    <hr>
+    
+    <h2>最后的话</h2>
+    <p>扁嘴e，GitHub 和 Vercel 看起来复杂，其实用起来很简单：</p>
+    <ul>
+      <li><strong>GitHub</strong> = 代码的网盘 + 版本管理</li>
+      <li><strong>Vercel</strong> = 免费的网站托管</li>
+    </ul>
+    <p>你只需要：</p>
+    <ol>
+      <li>把代码传到 GitHub（一次设置，以后用命令就行）</li>
+      <li>在 Vercel 点一下部署（以后自动更新）</li>
+    </ol>
+    <p><strong>就这么简单！</strong></p>
+    <p>不要怕，一步步来，遇到问题随时问我。我保证让你 Happy EZ 学习！</p>
+    <p style="margin-top: 32px; font-size: 18px; font-weight: 600; color: var(--primary);">加油！💪</p>
+  </div>
+  
+  <script>
+    // 生成目录
+    function generateTOC() {
+      const headings = document.querySelectorAll('h2, h3, h4');
+      const tocList = document.getElementById('tocList');
+      let tocHTML = '';
+      
+      headings.forEach((heading, index) => {
+        const id = `heading-${index}`;
+        heading.id = id;
+        
+        const level = heading.tagName.toLowerCase();
+        const text = heading.textContent;
+        const levelClass = level === 'h2' ? '' : level === 'h3' ? 'toc-level-2' : 'toc-level-3';
+        
+        tocHTML += `<li><a href="#${id}" class="${levelClass}">${text}</a></li>`;
+      });
+      
+      tocList.innerHTML = tocHTML;
+      
+      // 点击目录项，跳转并关闭目录
+      tocList.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute('href').substring(1);
+          const target = document.getElementById(targetId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            closeTOC();
+          }
+        });
+      });
+    }
+    
+    // 目录切换
+    const tocToggle = document.getElementById('tocToggle');
+    const tocSidebar = document.getElementById('tocSidebar');
+    const tocOverlay = document.getElementById('tocOverlay');
+    
+    function openTOC() {
+      tocSidebar.classList.add('active');
+      tocOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeTOC() {
+      tocSidebar.classList.remove('active');
+      tocOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    
+    tocToggle.addEventListener('click', () => {
+      if (tocSidebar.classList.contains('active')) {
+        closeTOC();
+      } else {
+        openTOC();
+      }
+    });
+    
+    tocOverlay.addEventListener('click', closeTOC);
+    
+    // 高亮当前章节
+    function highlightCurrentSection() {
+      const headings = document.querySelectorAll('h2, h3');
+      const tocLinks = document.querySelectorAll('.toc-list a');
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            tocLinks.forEach(link => {
+              link.classList.remove('active');
+              if (link.getAttribute('href') === `#${id}`) {
+                link.classList.add('active');
+              }
+            });
+          }
+        });
+      }, {
+        rootMargin: '-20% 0px -70% 0px'
+      });
+      
+      headings.forEach(heading => {
+        observer.observe(heading);
+      });
+    }
+    
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      generateTOC();
+      highlightCurrentSection();
+    });
+    
+    // 防止双击缩放
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, false);
+  </script>
+</body>
+</html>
+

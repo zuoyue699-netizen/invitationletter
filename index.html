@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=0.5, user-scalable=yes, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>手机邀请函 · 信息工程系</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <audio id="bgm" src="1.mp3" preload="auto" loop playsinline></audio>
+    <div id="audio-tip" class="audio-tip">点击音符开启音乐</div>
+    <button class="audio-btn" id="audio-toggle" aria-label="背景音乐">
+      <svg class="note-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M16 3v10.5a3.5 3.5 0 1 1-2-3.2V7.2l-6 1.3v7a3.5 3.5 0 1 1-2-3.2V6.5l10-2.2z"></path>
+      </svg>
+    </button>
+    <div class="cube" id="cube">
+    <section class="page cover page-1" data-bg="背景1.jpg">
+      <div class="overlay">
+        <div class="board">
+          <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="board-title">
+            <div class="line pop-target">信传薪火传古韵</div>
+            <div class="line pop-target">艺燃青春赴未来</div>
+          </div>
+        </div>
+        <div class="subtitle">
+          <div class="pop-target">黑龙江农业职业技术学院</div>
+          <div class="pop-target">信息工程系</div>
+          <div class="pop-target">纪念129运动暨迎新晚会</div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 第二页：背景2 + 学校logo + 正文（位置还原参考图，并加入逐字弹出） -->
+    <section class="page page-2" data-bg="背景2.jpg">
+      <div class="overlay">
+        <div class="tab">
+          <div class="tab-rings" aria-hidden="true"><span></span><span></span></div>
+          <div class="tab-title pop-target">诚挚邀请</div>
+        </div>
+        <img class="school-logo" src="学校logo.jpg" alt="学校logo" />
+        <div class="paper">
+          <p class="pop-target">尊敬的老师，亲爱的同学们：</p>
+          <p class="pop-target">岁末将至，华章待启。</p>
+          <p class="pop-target">为传承红色基因，弘扬爱国精神，凝聚青春力量，</p>
+          <p class="pop-target">信息工程系特举办一二九晚会，诚挚邀请全体师生</p>
+          <p class="pop-target">共赴这场纪念历史、致敬青春的迎新文艺盛会。</p>
+          <div class="paper-meta">
+            <div class="pop-target">地点：融创礼堂</div>
+            <div class="pop-target">主办方：信息工程系</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三页：背景2 + 活动流程；名字逐个弹出，序号旁边居中旋转 -->
+    <section class="page page-3" data-bg="背景2.jpg">
+      <div class="overlay">
+        <div class="tab">
+          <div class="tab-rings" aria-hidden="true"><span></span><span></span></div>
+          <div class="tab-title">活动流程</div>
+        </div>
+        <div class="flow">
+          <ul class="flow-list">
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">《我们的歌》</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">大考结束那天</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">《眼 鼻 嘴》</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">国风</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">紫荆花盛开</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">《Whiplash + 孙悟空》</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">找自己 + 烂泥</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">《身骑白马》</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">互动环节</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">满江红 + 精忠报国</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">《少爷与小姐》</span></span></li>
+            <li class="flow-item"><span class="pair pop-target"><img class="rotor" src="序号.png" alt="序号"/><span class="label">《勋章》</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第四页：背景3 + 系大logo + 文案 -->
+    <section class="page page-4" data-bg="背景3.jpg">
+      <div class="overlay">
+        <div class="tab">
+          <div class="tab-rings" aria-hidden="true"><span></span><span></span></div>
+          <div class="tab-title">诚挚邀请</div>
+        </div>
+        <div class="panel">
+          <div class="logo-row">
+            <img class="dept-logo" src="系大logo.jpg" alt="系大logo" />
+          </div>
+          <div class="panel-text">
+            <p class="pop-target">星光为证，薪火相传；</p>
+            <p class="pop-target">青春逐梦，艺彩飞扬！</p>
+            <p class="pop-target">诚邀您共赴这场致敬历史，喜迎新生的文艺盛宴，</p>
+            <p class="pop-target">在歌舞中感受信仰力量，于欢聚里共话青春理想。</p>
+            <p class="pop-target">129精神永续，新程华章待启，盼您拨冗莅临，</p>
+            <p class="pop-target">与我们一同见证热血与荣光！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+    <!-- 制作人署名 -->
+    <div class="creator-credit">BY：LeftJump</div>
+    <script src="script.js" defer></script>
+  </body>
+  </html>
